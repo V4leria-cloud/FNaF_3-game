@@ -14,3 +14,11 @@ try:
 except FileNotFoundError as e:
     print("Ошибка загрузки картинок:", e)
     sys.exit()
+
+# Отрисовка спрайтов Спрингтрапа вместо геометрического силуэта (строки 42-48)
+def draw_springtrap_silhouette(cx, cy, scale=1.0, angry=False):
+    sprite = img_normal if angry else img_shadow
+    base_size = int(160 * scale)
+    scaled_sprite = pygame.transform.scale(sprite, (base_size, base_size))
+    rect = scaled_sprite.get_rect(center=(int(cx), int(cy)))
+    screen.blit(scaled_sprite, rect)
