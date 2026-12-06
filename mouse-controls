@@ -1,7 +1,7 @@
             #Нижняя правая кнопка: Монитор камер
             if 520 <= mx <= 860 and 585 <= my <= 635:
                 state["view"] = "OFFICE" if state["view"] == "CAMERAS" else "CAMERAS"
-
+ 
             #Нижняя левая кнопка: Панель починки (Maintenance)
             if 40 <= mx <= 360 and 585 <= my <= 635:
                 state["view"] = "OFFICE" if state["view"] == "MAINTENANCE" else "MAINTENANCE"
