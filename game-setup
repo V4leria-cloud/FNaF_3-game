@@ -1,0 +1,69 @@
+import pygame
+import random
+import sys
+
+pygame.init()
+
+#Настройки экрана
+WIDTH, HEIGHT = 900, 650
+screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.FULLSCREEN | pygame.SCALED)
+pygame.display.set_caption("FNaF 3")
+clock = pygame.time.Clock()
+
+#Цвета
+BLACK = (5, 5, 8)
+GREEN = (40, 230, 80)
+DARK_GREEN = (15, 70, 25)
+RED = (230, 40, 40)
+YELLOW = (240, 200, 40)
+WHITE = (230, 230, 230)
+GREY = (70, 75, 70)
+DARK_GREY = (25, 28, 25)
+
+#Шрифты
+font_sm = pygame.font.SysFont("Consolas", 16, bold=True)
+font_md = pygame.font.SysFont("Consolas", 22, bold=True)
+font_lg = pygame.font.SysFont("Consolas", 48, bold=True)
+
+
+def reset_game():
+    return {
+        #Позиции Спрингтрапа:
+        #Обычные камеры: 1 (дальняя), 2 (коридор), 3 (у окна офиса), 4 (дверь офиса)
+        #Вентиляция: "V1" (вход), "V2" (середина), "V3" (выход в офис)
+        "in_menu": True,  #Игра начинается с главного меню
+        "springtrap_pos": 1,
+        "in_vent": False,
+        "sealed_vent": None,  #Какая вентиляция заблокирована: 1 или 2
+
+        #Интерфейс и экраны: "OFFICE", "CAMERAS", "MAINTENANCE"
+        "view": "OFFICE",
+        "cam_mode": "FLOOR",  #"FLOOR" или "VENT"
+        "current_cam": 1,
+        "current_vent": 1,
+
+        #Состояние систем
+        "audio_broken": False,
+        "cam_broken": False,
+        "vent_broken": False,
+        "audio_uses": 0,
+        "rebooting": None,  #Какая система сейчас чинится ("AUDIO", "CAM", "VENT", "ALL")
+        "reboot_timer": 0.0,
+
+        #Таймеры
+        "time_elapsed": 0.0,
+        "night_duration": 180.0,  # 180 секунд = 6 часов
+        "ai_timer": 0.0,
+        "ai_interval": 5.5,
+        "stun_timer": 2.0,
+        "audio_cooldown": 0.0,
+        "cam_glitch_timer": 18.0,
+
+        #Финал и скример
+        "game_over": False,
+        "victory": False,
+        "jumpscare_timer": 0.0,
+    }
+
+
+state = reset_game()
