@@ -1,0 +1,72 @@
+            #Нижняя правая кнопка: Монитор камер
+            if 520 <= mx <= 860 and 585 <= my <= 635:
+                state["view"] = "OFFICE" if state["view"] == "CAMERAS" else "CAMERAS"
+
+            #Нижняя левая кнопка: Панель починки (Maintenance)
+            if 40 <= mx <= 360 and 585 <= my <= 635:
+                state["view"] = "OFFICE" if state["view"] == "MAINTENANCE" else "MAINTENANCE"
+
+            #Клики внутри ПАНЕЛИ ПОЧИНКИ
+            if state["view"] == "MAINTENANCE" and not state["rebooting"]:
+                if 120 <= mx <= 480:
+                    if 170 <= my <= 215 and state["audio_broken"]:
+                        state["rebooting"] = "AUDIO"
+                        state["reboot_timer"] = 3.0
+                    elif 230 <= my <= 275 and state["cam_broken"]:
+                        state["rebooting"] = "CAM"
+                        state["reboot_timer"] = 3.0
+                    elif 290 <= my <= 335 and state["vent_broken"]:
+                        state["rebooting"] = "VENT"
+                        state["reboot_timer"] = 3.0
+                    elif 370 <= my <= 420:
+                        state["rebooting"] = "ALL"
+                        state["reboot_timer"] = 5.0
+
+            #Клики внутри МОНИТОРА КАМЕР
+            if state["view"] == "CAMERAS":
+                #Переключение Этаж / Вентиляция
+                if 620 <= mx <= 830 and 95 <= my <= 135:
+                    state["cam_mode"] = "VENT" if state["cam_mode"] == "FLOOR" else "FLOOR"
+
+                if state["cam_mode"] == "FLOOR":
+                    #Выбор камер CAM 01 - CAM 04
+                    for i in range(1, 5):
+                        bx = 620 + ((i - 1) % 2) * 110
+                        by = 160 + ((i - 1) // 2) * 60
+                        if bx <= mx <= bx + 95 and by <= my <= by + 45:
+                            state["current_cam"] = i
+
+                    #Кнопка PLAY AUDIO
+                    if 620 <= mx <= 830 and 310 <= my <= 365:
+                        if not state["audio_broken"] and state["audio_cooldown"] <= 0:
+                            state["audio_uses"] += 1
+                            state["audio_cooldown"] = 4.5
+                            #После 3 использований аудио ломается
+                            if state["audio_uses"] >= 3:
+                                state["audio_broken"] = True
+
+                            #Приманиваем, если он в обычной зоне и находится на той же или соседней камере
+                            if not state["in_vent"] and abs(state["springtrap_pos"] - state["current_cam"]) <= 1:
+                                if random.random() < 0.50:  #Шанс 50%, что он поведётся на звук
+                                    if state["current_cam"] < state["springtrap_pos"]:
+                                        #Звук дальше от офиса — уходит назад
+                                        state["springtrap_pos"] -= 1
+                                    elif state["current_cam"] > state["springtrap_pos"]:
+                                        #Звук ближе к офису — подходит ближе!
+                                        state["springtrap_pos"] += 1
+
+                                    state["stun_timer"] = 4.5
+                                    state["ai_timer"] = 0
+
+
+                else:  #Режим VENT
+                    for v in (1, 2):
+                        bx = 620 + (v - 1) * 110
+                        if bx <= mx <= bx + 95 and 160 <= my <= 205:
+                            state["current_vent"] = v
+                        #Кнопка Seal Vent (заблокировать вентиляцию)
+                    if 620 <= mx <= 830 and 310 <= my <= 365:
+                        if state["sealed_vent"] == state["current_vent"]:
+                            state["sealed_vent"] = None
+                        else:
+                            state["sealed_vent"] = state["current_vent"]
