@@ -5,7 +5,7 @@ import sys
 pygame.init()
 
 #Настройки экрана
-WIDTH, HEIGHT = 900, 650
+WIDTH, HEIGHT = 900, 650 
 screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.FULLSCREEN | pygame.SCALED)
 pygame.display.set_caption("FNaF 3")
 clock = pygame.time.Clock()
