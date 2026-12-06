@@ -1,0 +1,179 @@
+#ОТРИСОВКА
+    screen.fill(BLACK)
+
+    if state["game_over"]:
+        #Анимация скримера
+        shake_x = random.randint(-12, 12)
+        shake_y = random.randint(-12, 12)
+        draw_springtrap_silhouette(WIDTH // 2 + shake_x, HEIGHT // 2 + 20 + shake_y, scale=2.6,
+                                   angry=True)
+        txt = font_lg.render("GAME OVER", True, RED)
+        sub = font_md.render("Нажмите [R], чтобы начать ночь заново", True, WHITE)
+        screen.blit(txt, (WIDTH // 2 - txt.get_width() // 2, 60))
+        screen.blit(sub, (WIDTH // 2 - sub.get_width() // 2, HEIGHT - 80))
+
+    elif state["victory"]:
+        txt = font_lg.render("6:00 AM", True, GREEN)
+        sub = font_md.render("Вы пережили смену в Fazbear's Fright! [R] — заново", True, WHITE)
+        screen.blit(txt, (WIDTH // 2 - txt.get_width() // 2, HEIGHT // 2 - 40))
+        screen.blit(sub, (WIDTH // 2 - sub.get_width() // 2, HEIGHT // 2 + 30))
+
+    else:
+        # 1. ВИД ИЗ ОФИСА
+        if state["view"] == "OFFICE":
+            #Стены и большое стекло офиса
+            pygame.draw.rect(screen, DARK_GREY, (40, 70, 820, 490))
+            pygame.draw.rect(screen, (15, 22, 18), (180, 110, 440, 260))
+            pygame.draw.rect(screen, GREY, (180, 110, 440, 260), 4)
+
+            #Коробка с масками старых аниматроников (деталь из FNaF 3)
+            pygame.draw.rect(screen, (65, 50, 35), (660, 340, 120, 110))
+            screen.blit(font_sm.render("TOYS", True, BLACK), (695, 385))
+
+            #Если Спрингтрап на CAM 03 — он смотрит прямо через стекло!
+            if not state["in_vent"] and state["springtrap_pos"] == 3:
+                draw_springtrap_silhouette(400, 260, scale=1.25, angry=True)
+                warn = font_md.render("! ОН СМОТРИТ В ОКНО !", True, RED)
+                screen.blit(warn, (275, 385))
+            #Если он на CAM 04 — он стоит в дверном проёме слева!
+            elif not state["in_vent"] and state["springtrap_pos"] == 4:
+                draw_springtrap_silhouette(110, 310, scale=1.5, angry=True)
+                warn = font_md.render("! ОН У ДВЕРИ ! ОТМАНИ ЕГО АУДИО !", True, RED)
+                screen.blit(warn, (230, 385))
+            else:
+                lbl = font_sm.render("Коридор за окном пуст...", True, (100, 120, 100))
+                screen.blit(lbl, (300, 230))
+
+            #Предупреждение о поломках в углу экрана
+            err_y = 85
+            if state["audio_broken"]:
+                screen.blit(font_sm.render("ERR: AUDIO DEVICE", True, RED), (55, err_y))
+                err_y += 22
+            if state["cam_broken"]:
+                screen.blit(font_sm.render("ERR: CAMERA SYSTEM", True, RED), (55, err_y))
+
+        # 2. ПАНЕЛЬ ПОЧИНКИ (MAINTENANCE PANEL)
+        elif state["view"] == "MAINTENANCE":
+            pygame.draw.rect(screen, (10, 20, 12), (60, 70, 780, 490))
+            pygame.draw.rect(screen, GREEN, (60, 70, 780, 490), 2)
+            screen.blit(font_md.render("SYSTEM RESTART // MAINTENANCE PANEL", True, GREEN), (120, 100))
+
+            systems = [
+                ("Audio Devices", state["audio_broken"], 170),
+                ("Camera System", state["cam_broken"], 230),
+                ("Ventilation", state["vent_broken"], 290),
+            ]
+            for name, is_err, y_pos in systems:
+                status = "ERROR!" if is_err else "OK"
+                col = RED if is_err else GREEN
+                pygame.draw.rect(screen, col, (120, y_pos, 360, 45), 2)
+                screen.blit(font_md.render(f"{name:<16} [{status}]", True, col), (135, y_pos + 10))
+
+            # Кнопка Reboot All
+            pygame.draw.rect(screen, YELLOW, (120, 370, 360, 50), 2)
+            screen.blit(font_md.render("REBOOT ALL SYSTEMS (5s)", True, YELLOW), (145, 383))
+
+            if state["rebooting"]:
+                dots = "." * (int(pygame.time.get_ticks() / 300) % 4)
+                prog = font_md.render(
+                    f"Перезагрузка {state['rebooting']}{dots} ({state['reboot_timer']:.1f}s)", True,
+                    WHITE)
+                screen.blit(prog, (120, 450))
+
+        # 3. МОНИТОР КАМЕР
+        elif state["view"] == "CAMERAS":
+            pygame.draw.rect(screen, (12, 18, 14), (40, 70, 820, 490))
+            pygame.draw.rect(screen, GREEN, (40, 70, 820, 490), 2)
+
+            #Окно видеопотока
+            pygame.draw.rect(screen, (18, 25, 20), (65, 95, 530, 430))
+            pygame.draw.rect(screen, DARK_GREEN, (65, 95, 530, 430), 2)
+
+            if state["cam_broken"]:
+                err_txt = font_lg.render("VIDEO ERROR", True, RED)
+                sub_txt = font_sm.render("Требуется перезагрузка в панели SYSTEMS", True, WHITE)
+                screen.blit(err_txt, (180, 260))
+                screen.blit(sub_txt, (165, 320))
+            else:
+                if state["cam_mode"] == "FLOOR":
+                    cam_id = state["current_cam"]
+                    names = {
+                        1: "CAM 01 - Дальний зал",
+                        2: "CAM 02 - Главный коридор",
+                        3: "CAM 03 - Окно офиса",
+                        4: "CAM 04 - Дверь офиса",
+                    }
+                    screen.blit(font_md.render(names[cam_id], True, GREEN), (85, 110))
+
+                    if not state["in_vent"] and state["springtrap_pos"] == cam_id:
+                        draw_springtrap_silhouette(330, 330, scale=1.4)
+                        st = "ОГЛУШЁН АУДИО" if state["stun_timer"] > 0 else "ОБНАРУЖЕНО ДВИЖЕНИЕ"
+                        screen.blit(font_sm.render(st, True, YELLOW), (220, 470))
+                    else:
+                        screen.blit(font_sm.render("[ Сигнал стабилен. Никого нет ]", True, DARK_GREEN),
+                                    (195, 300))
+                else:
+                    v_id = state["current_vent"]
+                    screen.blit(font_md.render(f"VENT CAM 0{v_id} (Труба вентиляции)", True, GREEN),
+                                (85, 110))
+                    if state["sealed_vent"] == v_id:
+                        pygame.draw.rect(screen, RED, (140, 180, 380, 240), 4)
+                        screen.blit(font_md.render("ЛЮК ЗАБЛОКИРОВАН (SEALED)", True, RED), (175, 150))
+
+                    if state["in_vent"] and state["springtrap_pos"] == v_id:
+                        draw_springtrap_silhouette(330, 330, scale=1.2, angry=True)
+                        screen.blit(font_sm.render("! ОН ПОЛЗЁТ ПО ВЕНТИЛЯЦИИ !", True, RED),
+                                    (200, 470))
+
+            #Правая панель управления камерами
+            mode_label = "РЕЖИМ: ВЕНТИЛЯЦИЯ" if state["cam_mode"] == "VENT" else "РЕЖИМ: ЭТАЖ"
+            pygame.draw.rect(screen, WHITE, (620, 95, 210, 40), 2)
+            screen.blit(font_sm.render(mode_label, True, WHITE), (635, 107))
+
+            if state["cam_mode"] == "FLOOR":
+                for i in range(1, 5):
+                    bx = 620 + ((i - 1) % 2) * 110
+                    by = 160 + ((i - 1) // 2) * 60
+                    col = GREEN if state["current_cam"] == i else GREY
+                    pygame.draw.rect(screen, col, (bx, by, 95, 45), 2)
+                    screen.blit(font_sm.render(f"CAM 0{i}", True, col), (bx + 20, by + 14))
+
+                #Кнопка Play Audio
+                if state["audio_broken"]:
+                    a_col, a_txt = RED, "AUDIO ERROR"
+                elif state["audio_cooldown"] > 0:
+                    a_col, a_txt = GREY, f"WAIT {state['audio_cooldown']:.1f}s"
+                else:
+                    a_col, a_txt = GREEN, "PLAY AUDIO"
+                pygame.draw.rect(screen, a_col, (620, 310, 210, 55), 2)
+                screen.blit(font_md.render(a_txt, True, a_col), (655, 326))
+                screen.blit(font_sm.render(f"Износ: {state['audio_uses']}/3", True, GREY), (620, 375))
+
+            else:
+                for v in (1, 2):
+                    bx = 620 + (v - 1) * 110
+                    col = GREEN if state["current_vent"] == v else GREY
+                    pygame.draw.rect(screen, col, (bx, 160, 95, 45), 2)
+                    screen.blit(font_sm.render(f"VENT 0{v}", True, col), (bx + 15, 174))
+
+                s_col = RED if state["sealed_vent"] == state["current_vent"] else YELLOW
+                s_txt = "UNSEAL VENT" if state["sealed_vent"] == state["current_vent"] else "SEAL VENT"
+                pygame.draw.rect(screen, s_col, (620, 310, 210, 55), 2)
+                screen.blit(font_md.render(s_txt, True, s_col), (650, 326))
+
+        #Верхняя панель (Время и Ночь)
+        hour_str = get_hour_text(state["time_elapsed"], state["night_duration"])
+        screen.blit(font_md.render(hour_str, True, WHITE), (WIDTH - 120, 20))
+        screen.blit(font_sm.render("Night 3", True, GREY), (WIDTH - 120, 46))
+
+        #Нижние планки открытия планшетов (как в оригинале)
+        pygame.draw.rect(screen, YELLOW, (40, 585, 320, 50), 2)
+        screen.blit(font_md.render("[ SYSTEMS / REBOOT ]", True, YELLOW), (75, 598))
+
+        pygame.draw.rect(screen, GREEN, (520, 585, 340, 50), 2)
+        screen.blit(font_md.render("[ CAMERA MONITOR ]", True, GREEN), (575, 598))
+
+    #Поверх всего накладываем помехи и полосы монитора
+    draw_scanlines_and_static(35 if state["view"] == "CAMERAS" else 12)
+    
+    pygame.display.flip()
