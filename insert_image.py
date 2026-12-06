@@ -1,0 +1,6 @@
+springtrap_menu = fit_image(load_image("face.png"), 900, 600) 
+springtrap_menu_blink = fit_image(load_image("facedark.png"), 900, 600) 
+springtrap_camera = fit_image(load_image("standing.png"), 195, 420)
+springtrap_window = fit_image(load_image("standinhalf.png"),175, 250) 
+springtrap_vent = fit_image(load_image("face.png"), 250, 300) 
+springtrap_scrimer = fit_image(load_image("standinhalf.png"), 1000, 700)
