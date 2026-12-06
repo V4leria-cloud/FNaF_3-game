@@ -67,3 +67,26 @@ def reset_game():
 
 
 state = reset_game()
+
+ #Заголовок в стиле FNaF 3
+        screen.blit(font_lg.render("FIVE NIGHTS", True, WHITE), (80, 70))
+        screen.blit(font_lg.render("AT FREDDY'S 3", True, GREEN), (80, 130))
+        screen.blit(font_sm.render("FAZBEAR'S FRIGHT PROTOTYPE", True, GREY), (82, 195))
+
+        #Кнопка "NEW GAME"
+        pygame.draw.rect(screen, GREEN, (80, 300, 260, 55), 2)
+        screen.blit(font_md.render(">> NEW GAME", True, GREEN), (105, 316))
+
+        #Кнопка "EXIT"
+        pygame.draw.rect(screen, RED, (80, 380, 260, 55), 2)
+        screen.blit(font_md.render(">> EXIT", True, RED), (105, 396))
+
+        #Спрингтрап справа на фоне (иногда дёргается, как в оригинале!)
+        twitch_x = random.randint(-15, 15) if random.random() < 0.15 else 0
+        twitch_y = random.randint(-10, 10) if random.random() < 0.15 else 0
+        draw_springtrap_silhouette(650 + twitch_x, 350 + twitch_y, scale=2.4, angry=(twitch_x != 0))
+
+        draw_scanlines_and_static(30)
+        pygame.display.flip()
+        continue  #Пока мы в меню, основной игровой код ниже не выполняется
+
