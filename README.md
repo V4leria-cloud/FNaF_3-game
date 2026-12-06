@@ -23,7 +23,7 @@
 
 ## 📂 Структура репозитория
 * **`main`** — основная ветка, содержащая полную собранную версию игры (`fanf0.py`), промежуточные версии кода и графические ресурсы (спрайты).
-* **Тематические ветки (`vent-glitch`, `vent-logic`, `controls-and-hints`, `springtrap-sprites`)** — отдельные ветки этапов разработки, содержащие модульные фрагменты кода по каждой задаче.
+* **Тематические ветки (`vent-glitch`, `vent-logic`, `controls-and-hints`, `springtrap-sprites`, `game-setup`,  `visual-helpers`, `game-loop-and-ai`, `mouse-controls`, `game-rendering`)** — отдельные ветки этапов разработки, содержащие модульные фрагменты кода по каждой задаче.
 * **Графические файлы (`.png`)** — спрайты персонажа (`sprt.png`, `sprt3k.png`, `face.png`, `facedark.png`, `standing.png`, `standinhalf.png`).
 
 ## 🚀 Инструкция по запуску проекта
