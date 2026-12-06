@@ -6,7 +6,7 @@
         shake_x = random.randint(-12, 12)
         shake_y = random.randint(-12, 12)
         draw_springtrap_silhouette(WIDTH // 2 + shake_x, HEIGHT // 2 + 20 + shake_y, scale=2.6,
-                                   angry=True)
+                                   angry=True) 
         txt = font_lg.render("GAME OVER", True, RED)
         sub = font_md.render("Нажмите [R], чтобы начать ночь заново", True, WHITE)
         screen.blit(txt, (WIDTH // 2 - txt.get_width() // 2, 60))
