@@ -1,0 +1,109 @@
+#Главный цикл
+while True:
+    dt = clock.tick(30) / 1000.0
+    #НАЧАЛЬНЫЙ ЭКРАН (МЕНЮ)
+    if state["in_menu"]:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT: 
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                mx, my = pygame.mouse.get_pos()
+                #Кнопка "NEW GAME"
+                if 80 <= mx <= 340 and 300 <= my <= 355:
+                    state = reset_game()
+                    state["in_menu"] = False
+                #Кнопка "EXIT"
+                elif 80 <= mx <= 340 and 380 <= my <= 435:
+                    pygame.quit()
+                    sys.exit()
+
+        screen.fill(BLACK)
+
+ #Обновление логики
+    if not state["game_over"] and not state["victory"]:
+        state["time_elapsed"] += dt
+        if state["time_elapsed"] >= state["night_duration"]:
+            state["victory"] = True
+
+        if state["audio_cooldown"] > 0:
+            state["audio_cooldown"] -= dt
+
+        #Случайная поломка камер со временем
+        state["cam_glitch_timer"] -= dt
+        if state["cam_glitch_timer"] <= 0:
+            state["cam_broken"] = True
+            state["cam_glitch_timer"] = random.uniform(22.0, 35.0)
+
+        #Процесс починки систем
+        if state["rebooting"]:
+            state["reboot_timer"] -= dt
+            if state["reboot_timer"] <= 0:
+                target = state["rebooting"]
+                if target in ("AUDIO", "ALL"):
+                    state["audio_broken"] = False
+                    state["audio_uses"] = 0
+                if target in ("CAM", "ALL"):
+                    state["cam_broken"] = False
+                if target in ("VENT", "ALL"):
+                    state["vent_broken"] = False
+                state["rebooting"] = None
+
+        #ИИ Спрингтрапа
+        if state["stun_timer"] > 0:
+            state["stun_timer"] -= dt
+        else:
+            state["ai_timer"] += dt
+            if state["ai_timer"] >= state["ai_interval"]:
+                state["ai_timer"] = 0
+
+                if state["in_vent"]:
+                    #Движение по вентиляции (1 -> 2 -> Офис)
+                    if state["springtrap_pos"] == 1:
+                        if state["sealed_vent"] == 1:
+                            #Люк закрыт! Он разворачивается обратно в камеру 2
+                            state["in_vent"] = False
+                            state["springtrap_pos"] = 2
+                        else:
+                            state["springtrap_pos"] = 2
+                    elif state["springtrap_pos"] == 2:
+                        if state["sealed_vent"] == 2:
+                            state["in_vent"] = False
+                            state["springtrap_pos"] = 3
+                        else:
+                            state["game_over"] = True
+                else:
+                    #Движение по обычным камерам
+                    roll = random.random()
+                    #На камере 2 или 3 он может нырнуть в вентиляцию
+                    if state["springtrap_pos"] in (2, 3) and roll < 0.28:
+                        state["in_vent"] = True
+                        state["springtrap_pos"] = 1 if state["springtrap_pos"] == 2 else 2
+                    elif roll < 0.75:
+                        if state["springtrap_pos"] < 4:
+                            state["springtrap_pos"] += 1
+                        else:
+                            state["game_over"] = True
+                    elif state["springtrap_pos"] > 1:
+                        state["springtrap_pos"] -= 1
+
+    #Обработка кликов и клавиш
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                pygame.quit()
+                sys.exit()
+            if event.key == pygame.K_r and (state["game_over"] or state["victory"]):
+                state = reset_game()
+            if event.key == pygame.K_m and (state["game_over"] or state["victory"]):
+                state = reset_game()  # Вернёт в главное меню, так как in_menu=True
+
+        if event.type == pygame.MOUSEBUTTONDOWN and not state["game_over"] and not state["victory"]:
+            mx, my = pygame.mouse.get_pos()
